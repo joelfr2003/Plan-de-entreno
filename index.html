@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Plan Dios Griego</title>
+<meta name="claude:search" content="App de seguimiento de entrenamiento, comidas y peso corporal durante 30 días con plan incluido. Se registran pesos, tiempo y distancia, comidas cumplidas y notas, y genera un informe imprimible a PDF. Parecida a un diario de gimnasio o tracker fitness.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a210e"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dios Griego">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--bg:#f4f1ea;--card:#fffdf8;--tx:#23201a;--mu:#7a7468;--ac:#b8892b;--ac2:#e3c06b;--ln:#e6dfcf;--sh:0 6px 18px rgba(80,60,20,.10)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1116;--card:#171c23;--tx:#f0ece2;--mu:#9a9486;--ac:#d9b25a;--ac2:#f2d98f;--ln:#272e38;--sh:0 6px 18px rgba(0,0,0,.4)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:84px}
+main{max-width:560px;margin:auto;padding:0 14px 14px}
+header{margin:0 -14px 14px;padding:26px 20px 22px;text-align:center;background:linear-gradient(160deg,#1c1710,#3a2d12 55%,#8a6a22);color:#f6ecd0;border-radius:0 0 28px 28px;box-shadow:var(--sh)}
+header .lau{font-size:34px}header h1{margin:4px 0 2px;font:700 26px/1.1 Georgia,"Palatino Linotype",serif;letter-spacing:.5px}header p{margin:0;opacity:.8;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+.bar{height:6px;background:var(--ln);border-radius:9px;overflow:hidden;margin:0 4px 12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:9px;transition:width .4s}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:var(--sh)}
+h2{margin:0 0 10px;font:700 18px Georgia,serif;color:var(--ac)}h3{margin:14px 0 6px;font:700 15px Georgia,serif}
+.nav{display:flex;justify-content:space-between;align-items:center}.nav b{font:700 18px Georgia,serif}
+button{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#1a1405;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:700;box-shadow:0 3px 8px rgba(184,137,43,.3)}
+button:active{transform:scale(.97)}button.g{background:transparent;color:var(--tx);border:1px solid var(--ln);box-shadow:none}
+input[type=number],input[type=text],textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px;font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--ac);border-color:transparent}
+.ex{display:grid;grid-template-columns:1fr 72px 72px;gap:8px;align-items:center;margin:8px 0;padding-bottom:8px;border-bottom:1px dashed var(--ln)}
+.ex small,.mu{color:var(--mu);font-size:13px}
+label.m{display:flex;gap:12px;align-items:flex-start;margin:10px 0;padding:10px;border:1px solid var(--ln);border-radius:12px}
+label.m input{width:24px;height:24px;flex:none;accent-color:var(--ac)}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;background:var(--card);border-top:1px solid var(--ln);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+.tabs button{flex:1;background:none;color:var(--mu);box-shadow:none;border-radius:12px}.tabs button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#1a1405}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--ln);padding:6px 4px;text-align:left;vertical-align:top}
+.sc{overflow-x:auto}
+@media print{.tabs,.noprint,#hoy,header,.bar{display:none!important}#inf{display:block!important}body{background:#fff;color:#000}.card{border-color:#ccc;background:#fff;box-shadow:none}h2,h3{color:#7a5a10}}
+</style></head><body><main><header><div class="lau">🏛️</div><h1>Plan Dios Griego</h1><p>Un año · una estatua</p></header>
+<section id="hoy"></section>
+<section id="inf" style="display:none"></section>
+</main>
+<nav class="tabs"><button id="t1" class="on" onclick="tab(1)">Hoy</button><button id="t2" onclick="tab(2)">Informe</button></nav>
+<script>
+const START=new Date(2026,11,8),N=30;
+const pad=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const dd=s=>{const[a,b,c]=s.split("-");return c+"/"+b};
+const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const EX={1:["Fuerza A",[["Sentadilla goblet","3×12"],["Press banca mancuernas","3×10"],["Remo con mancuerna","3×12"],["Press militar mancuernas","3×10"],["Plancha (seg)","3×30-40"]]],
+3:["Fuerza B",[["Peso muerto rumano","3×10"],["Jalón al pecho","3×10"],["Press inclinado mancuernas","3×10"],["Zancadas (por pierna)","3×10"],["Curl bíceps + tríceps polea","2×12"]]],
+5:["Fuerza C",[["Prensa de piernas","3×12"],["Remo en polea","3×12"],["Flexiones o fondos asistidos","3×8-12"],["Elevaciones laterales","3×15"],["Elevación de piernas","3×15"]]]};
+const RUN={2:["Cardio suave","Caminata rápida o trote suave 30-40 min"],4:["Cardio inclinado","Caminata en cinta con inclinación 40 min"],6:["Carrera","Trote 1 min / andar 2 min ×8-10, y ve alargando el trote cada semana"]};
+const MEALS=[["Desayuno","3 huevos + 60 g avena + 1 fruta"],["Media mañana","Yogur griego natural 250 g + 20 g nueces"],["Comida","180 g pollo, pavo o pescado + 80 g arroz (peso en seco) o 2 patatas + verdura + 1 cda aceite de oliva"],["Merienda","Bocadillo pequeño de pavo + 1 fruta (o batido de proteína)"],["Cena","200 g pescado o ternera magra + verduras + 1 patata mediana"]];
+let D={};try{D=JSON.parse(localStorage.getItem("gd")||"{}")}catch(x){}
+const save=()=>{try{localStorage.setItem("gd",JSON.stringify(D))}catch(x){}};
+const today=ymd(new Date());let cur=today<ymd(START)?ymd(START):today;
+const idx=s=>Math.round((new Date(s+"T00:00")-START)/864e5);
+const addd=(s,n)=>{const d=new Date(s+"T00:00");d.setDate(d.getDate()+n);return ymd(d)};
+function go(n){const s=addd(cur,n),i=idx(s);if(i>=0&&i<N){cur=s;draw()}}
+function tab(n){document.getElementById("hoy").style.display=n==1?"":"none";document.getElementById("inf").style.display=n==2?"":"none";t1.className=n==1?"on":"";t2.className=n==2?"on":"";if(n==2)rep()}
+const g=(k)=>(D[cur]||{})[k]??"";
+const inp=(k,ph,t)=>`<input type="${t||"number"}" step="any" inputmode="decimal" data-f="${k}" placeholder="${ph}" value="${e(g(k))}">`;
+function draw(){
+ const wd=new Date(cur+"T00:00").getDay(),n=idx(cur)+1;
+ const dias=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+ let h=`<div class="bar"><i style="width:${Math.round(n/N*100)}%"></i></div><div class="card nav"><button class="g" onclick="go(-1)">‹</button><div style="text-align:center"><b>${dias[wd]} ${dd(cur)}</b><br><span class="mu">Día ${n} de ${N}</span></div><button class="g" onclick="go(1)">›</button></div>`;
+ h+=`<div class="card"><h2>Peso corporal</h2>${inp("w","kg en ayunas")}<p class="mu">Pésate en ayunas, tras ir al baño, siempre igual. Empezaste en 102 kg.</p></div>`;
+ h+=`<div class="card"><h2>Entrenamiento</h2>`;
+ if(EX[wd]){h+=`<b>${EX[wd][0]}</b><p class="mu">Calienta 5 min. Descanso 60-90 s. Semanas 1-2 técnica; semanas 3-4 sube peso cuando completes todas las reps.</p><div class="ex"><small></small><small>kg</small><small>reps</small></div>`;
+  EX[wd][1].forEach((x,i)=>h+=`<div class="ex"><div>${x[0]}<br><small>${x[1]}</small></div>${inp("k"+i,"kg")}${inp("r"+i,"reps")}</div>`)}
+ else if(RUN[wd]){h+=`<b>${RUN[wd][0]}</b><p class="mu">${RUN[wd][1]}</p><div class="ex" style="grid-template-columns:1fr 1fr"><div>${inp("min","minutos")}</div><div>${inp("km","km")}</div></div>`}
+ else h+=`<p>Descanso. Camina un poco y duerme 7-8 h.</p>`;
+ h+=`<textarea rows="2" data-f="tn" placeholder="Anotaciones del entreno">${e(g("tn"))}</textarea></div>`;
+ h+=`<div class="card"><h2>Alimentación (~2.300 kcal, ~170 g proteína)</h2>`;
+ MEALS.forEach((m,i)=>h+=`<label class="m"><input type="checkbox" data-f="m${i}" ${g("m"+i)?"checked":""}><span><b>${m[0]}</b><br><span class="mu">${m[1]}</span></span></label>`);
+ h+=`<p class="mu">Agua 2,5-3 L. Sin refrescos, alcohol ni bollería. Sal y especias libres.</p><textarea rows="2" data-f="mn" placeholder="Anotaciones de comida (cambios, hambre, antojos)">${e(g("mn"))}</textarea></div>`;
+ document.getElementById("hoy").innerHTML=h}
+document.addEventListener("input",ev=>{const f=ev.target.dataset&&ev.target.dataset.f;if(!f)return;D[cur]=D[cur]||{};D[cur][f]=ev.target.type=="checkbox"?ev.target.checked:ev.target.value;save()});
+function rep(){
+ let h=`<div class="card"><h2>Informe de evolución</h2><p>Hombre, 23 años, 172 cm. Peso inicial 102 kg. Objetivo: físico atlético tipo estatua griega en 1 año. Inicio del plan: 08/12/2026. Plan: fuerza L-X-V, cardio M-J-S, ~2.300 kcal, ~170 g proteína.</p>`;
+ const days=[];for(let i=0;i<N;i++){const s=addd(ymd(START),i);if(D[s])days.push(s)}
+ const ws=days.filter(s=>D[s].w).map(s=>[s,+D[s].w]);
+ h+=`<h3>Peso</h3>`;
+ if(ws.length){const v=ws.map(x=>x[1]),mn=Math.min(...v)-1,mx=Math.max(...v)+1;
+  if(ws.length>1){const p=ws.map(x=>(10+idx(x[0])/(N-1)*280).toFixed(1)+","+(110-(x[1]-mn)/(mx-mn)*100).toFixed(1)).join(" ");
+   h+=`<svg viewBox="0 0 300 120" width="100%"><polyline points="${p}" fill="none" stroke="#b8892b" stroke-width="2.5"/></svg>`}
+  h+=`<p>Primer registro: ${ws[0][1]} kg. Último: ${ws[ws.length-1][1]} kg. Cambio: ${(ws[ws.length-1][1]-ws[0][1]).toFixed(1)} kg.</p><div class="sc"><table>${ws.map(x=>`<tr><td>${dd(x[0])}</td><td>${x[1]} kg</td></tr>`).join("")}</table></div>`}
+ else h+=`<p class="mu">Sin pesos registrados.</p>`;
+ h+=`<h3>Entrenamientos</h3>`;let tl="";
+ days.forEach(s=>{const o=D[s],wd=new Date(s+"T00:00").getDay();let l="";
+  if(EX[wd]){l=EX[wd][1].map((x,i)=>o["k"+i]||o["r"+i]?`${x[0]}: ${o["k"+i]||"-"} kg × ${o["r"+i]||"-"}`:"").filter(Boolean).join("; ")}
+  else if(RUN[wd]&&(o.min||o.km))l=`${o.min||"-"} min, ${o.km||"-"} km`;
+  if(l||o.tn)tl+=`<tr><td>${dd(s)}</td><td>${e((EX[wd]||RUN[wd]||[""])[0])}: ${e(l)}${o.tn?`<br><i>Nota: ${e(o.tn)}</i>`:""}</td></tr>`});
+ h+=tl?`<div class="sc"><table>${tl}</table></div>`:`<p class="mu">Sin entrenos registrados.</p>`;
+ let tot=0,ok=0,ml="";
+ days.forEach(s=>{const o=D[s];MEALS.forEach((m,i)=>{if(o["m"+i]===true)ok++});if(o.mn)ml+=`<tr><td>${dd(s)}</td><td>${e(o.mn)}</td></tr>`});
+ const cd=days.length;tot=cd*MEALS.length;
+ h+=`<h3>Alimentación</h3><p>Comidas cumplidas: ${ok} de ${tot} en ${cd} días con registro (${tot?Math.round(ok/tot*100):0}%).</p>`;
+ h+=`<div class="sc"><table>${days.map(s=>`<tr><td>${dd(s)}</td><td>${MEALS.map((m,i)=>D[s]["m"+i]===true?"✔":"✘").join(" ")}</td></tr>`).join("")}</table></div>`;
+ if(ml)h+=`<h3>Notas de comida</h3><div class="sc"><table>${ml}</table></div>`;
+ h+=`</div><div class="card noprint"><button onclick="window.print()">Descargar PDF</button> <button class="g" onclick="cp()">Copiar informe</button> <button class="g" onclick="if(confirm2())rs()">Borrar datos</button><p class="mu" id="msg">Pulsa Descargar PDF y elige "Guardar como PDF". También puedes copiar el informe y pegármelo.</p></div>`;
+ document.getElementById("inf").innerHTML=h}
+function cp(){const t=document.querySelector("#inf .card").innerText;const m=document.getElementById("msg");
+ try{navigator.clipboard.writeText(t).then(()=>m.textContent="Copiado. Pégalo en el chat.",()=>m.textContent="No se pudo copiar; usa Descargar PDF.")}catch(x){m.textContent="No se pudo copiar; usa Descargar PDF."}}
+let armed=false;function confirm2(){if(armed){armed=false;return true}armed=true;document.getElementById("msg").textContent="Pulsa Borrar datos otra vez para confirmar.";return false}
+function rs(){D={};save();rep();draw()}
+draw();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
