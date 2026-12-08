@@ -28,6 +28,20 @@ label.m input{width:24px;height:24px;flex:none;accent-color:var(--ac)}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--ln);padding:6px 4px;text-align:left;vertical-align:top}
 .sc{overflow-x:auto}
 @media print{.tabs,.noprint,#hoy,header,.bar{display:none!important}#inf{display:block!important}body{background:#fff;color:#000}.card{border-color:#ccc;background:#fff;box-shadow:none}h2,h3{color:#7a5a10}}
+
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none;scroll-behavior:smooth}
+body{touch-action:manipulation;-webkit-user-select:none;user-select:none;min-height:100dvh}
+input,textarea{-webkit-user-select:text;user-select:text;font-size:16px!important;min-height:48px}
+textarea{field-sizing:content;min-height:64px;resize:none}
+button{min-height:48px}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.nav>button{width:56px;padding:0;font-size:24px}
+#hoy>.card:nth-child(3) input{font-size:24px!important;text-align:center;font-weight:700;min-height:56px}
+label.m{min-height:60px;align-items:center}label.m input{width:28px;height:28px;min-height:0}
+.tabs button{min-height:54px;font-size:15px}
+.sc{-webkit-overflow-scrolling:touch}
+@media(max-width:380px){main{padding:0 10px 10px}header{margin:0 -10px 12px;padding:20px 14px 18px}header h1{font-size:22px}.card{padding:12px}.ex{grid-template-columns:1fr 64px 64px;gap:6px}}
+@media(min-width:700px){main{max-width:600px}}
 </style></head><body><main><header><div class="lau">🏛️</div><h1>Plan Dios Griego</h1><p>Un año · una estatua</p></header>
 <section id="hoy"></section>
 <section id="inf" style="display:none"></section>
@@ -48,10 +62,10 @@ const save=()=>{try{localStorage.setItem("gd",JSON.stringify(D))}catch(x){}};
 const today=ymd(new Date());let cur=today<ymd(START)?ymd(START):today;
 const idx=s=>Math.round((new Date(s+"T00:00")-START)/864e5);
 const addd=(s,n)=>{const d=new Date(s+"T00:00");d.setDate(d.getDate()+n);return ymd(d)};
-function go(n){const s=addd(cur,n),i=idx(s);if(i>=0&&i<N){cur=s;draw()}}
+function go(n){const s=addd(cur,n),i=idx(s);if(i>=0&&i<N){cur=s;draw();scrollTo({top:0,behavior:"instant"});if(navigator.vibrate)navigator.vibrate(8)}}
 function tab(n){document.getElementById("hoy").style.display=n==1?"":"none";document.getElementById("inf").style.display=n==2?"":"none";t1.className=n==1?"on":"";t2.className=n==2?"on":"";if(n==2)rep()}
 const g=(k)=>(D[cur]||{})[k]??"";
-const inp=(k,ph,t)=>`<input type="${t||"number"}" step="any" inputmode="decimal" data-f="${k}" placeholder="${ph}" value="${e(g(k))}">`;
+const inp=(k,ph,t)=>`<input type="${t||"number"}" step="any" inputmode="decimal" enterkeyhint="next" data-f="${k}" placeholder="${ph}" value="${e(g(k))}">`;
 function draw(){
  const wd=new Date(cur+"T00:00").getDay(),n=idx(cur)+1;
  const dias=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
@@ -96,6 +110,10 @@ function cp(){const t=document.querySelector("#inf .card").innerText;const m=doc
  try{navigator.clipboard.writeText(t).then(()=>m.textContent="Copiado. Pégalo en el chat.",()=>m.textContent="No se pudo copiar; usa Descargar PDF.")}catch(x){m.textContent="No se pudo copiar; usa Descargar PDF."}}
 let armed=false;function confirm2(){if(armed){armed=false;return true}armed=true;document.getElementById("msg").textContent="Pulsa Borrar datos otra vez para confirmar.";return false}
 function rs(){D={};save();rep();draw()}
+(()=>{let x0=0,y0=0,ok=false;
+document.addEventListener("touchstart",ev=>{const t=ev.target;ok=document.getElementById("hoy").style.display!="none"&&!t.closest("input,textarea,.sc");x0=ev.touches[0].clientX;y0=ev.touches[0].clientY},{passive:true});
+document.addEventListener("touchend",ev=>{if(!ok)return;const dx=ev.changedTouches[0].clientX-x0,dy=ev.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2)go(dx<0?1:-1)},{passive:true});
+document.addEventListener("change",ev=>{if(ev.target.type=="checkbox"&&navigator.vibrate)navigator.vibrate(10)})})();
 draw();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
